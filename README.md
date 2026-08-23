@@ -39,28 +39,19 @@ All mods here require the **Sky Haven Mod Loader** to be installed first. Get it
 ## Linux / Steam Proton users — IMPORTANT
 
 Under Proton the game may load Wine's builtin `winhttp.dll` instead of the BepInEx proxy
-`winhttp.dll` in the game folder, so nothing loads. Make the game use the local file:
+`winhttp.dll` in the game folder, so nothing loads. Make the game use the local file by
+adding this to the game's Steam Launch Options:
 
-- **Simplest**: add this to the game's Steam Launch Options:
-  ```
-  WINEDLLOVERRIDES=winhttp=n,b %command%
-  ```
-- **Or** (Proton-CachyOS / GE-Proton): add a `protonfixes` rule
-  `…/compatibilitytools.d/<proton>/protonfixes/gamefixes-steam/674090.py`:
-  ```python
-  """Sky Haven (BepInEx mod support)"""
-  from protonfixes import util
-
-  def main() -> None:
-      util.winedll_override('winhttp', util.OverrideOrder.NATIVE_BUILTIN)
-  ```
+```
+WINEDLLOVERRIDES=winhttp=n,b %command%
+```
 
 ## Uninstall / revert to vanilla
 
 1. Quit the game.
 2. Delete from the game folder: `BepInEx/`, `winhttp.dll`, `doorstop_config.ini`,
    `.doorstop_version`, `changelog.txt`.
-3. (Linux/Proton) optionally remove the `winhttp` override / protonfixes rule.
+3. (Linux/Proton) remove the `winhttp` launch option you added.
 
 ## Mods
 
