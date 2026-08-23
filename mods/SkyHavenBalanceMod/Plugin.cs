@@ -1,23 +1,26 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using BepInEx;
+using BepInEx.Configuration;
 using HarmonyLib;
-using Mods;
 using UnityEngine;
 
 namespace SkyHavenBalanceMod
 {
-    [BepInPlugin("net.skyhaven.balancemod", "SkyHaven Balance Mod", "1.0.0")]
+    [BepInPlugin("net.skyhaven.balancemod", "Sky Haven Balance Mod", "1.1.0")]
     public class Plugin : BaseUnityPlugin
     {
-        // Multiplier for the on-ground (landed) operational limit.
-        public static float LandedLimitMultiplier = 2f;
+        public static ConfigEntry<float> LandedLimitMultiplier;
 
         private void Awake()
         {
-            Logger.LogInfo("SkyHaven Balance Mod loaded.");
+            LandedLimitMultiplier = Config.Bind(
+                "General",
+                "LandedLimitMultiplier",
+                4f,
+                "Multiplier applied to the on-ground (landed) operational limit (the game's 'max ground airplane' cap).\n" +
+                "e.g. 2 = double, 4 = quadruple. The game already enforces a base limit per time-of-day plus bonuses from the ATC/radar facilities you've built, so this scales whatever the current value would be.\n" +
+                "Change it in this config file and restart the game (or press F3 in-game to reload BepInEx config).");
+            // BepInEx 5 auto-saves config to BepInEx/config/net.skyhaven.balancemod.cfg
+            Logger.LogInfo($"SkyHaven Balance Mod loaded. Landed limit multiplier = {LandedLimitMultiplier.Value}");
             var harmony = new Harmony("net.skyhaven.balancemod");
             harmony.PatchAll();
         }
@@ -27,15 +30,17 @@ namespace SkyHavenBalanceMod
     internal static class OperationalLimitPatch
     {
         // GetBaseOps returns OperationalManager.OpInfo (a struct) holding maxLanded (on-ground limit).
-        // Doubling it here means every consumer (the live spawn gate and the UI readouts) sees x2,
-        // while the underlying config stays untouched and reverting the plugin fully restores vanilla.
+        // Scaling it here means every consumer (the live spawn gate and the UI readouts) sees the
+        // multiplied value, while the underlying config stays untouched and removing the plugin
+        // fully restores vanilla.
         [HarmonyPatch("GetBaseOps")]
         [HarmonyPostfix]
         private static void Postfix(ref OperationalManager.OpInfo __result)
         {
-            if (Plugin.LandedLimitMultiplier != 1f)
+            float mult = Plugin.LandedLimitMultiplier?.Value ?? 1f;
+            if (mult != 1f)
             {
-                __result.maxLanded = (int)Mathf.Round(__result.maxLanded * Plugin.LandedLimitMultiplier);
+                __result.maxLanded = (int)Mathf.Round(__result.maxLanded * mult);
             }
         }
     }

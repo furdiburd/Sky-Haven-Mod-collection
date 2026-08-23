@@ -1,25 +1,44 @@
 # SkyHavenBalanceMod
 
-**Doubles the on-ground (landed) operational limit** — the maximum number of airplanes
-the player can have sitting on the ground.
+Raises the **on-ground (landed) operational limit** — the maximum number of airplanes the
+player can have sitting on the ground.
 
 ## What it does
 
-The game limits how many aircraft can be on the ground at once. This mod doubles that
-limit for every time-of-day zone:
+The game limits how many aircraft can be on the ground at once. This limit is **not a
+fixed number** — it is recalculated over time as the time-of-day zone changes and as you
+unlock ATC/radar facilities (each adds a bonus). This mod applies a **multiplier** to
+whatever the current limit would be.
 
-| Time zone | Vanilla | With mod |
+The default multiplier is `4` (quadruple). Examples with vanilla base values:
+
+| Time zone | Vanilla | ×4 |
 |---|---|---|
-| Night | 5 | 10 |
-| Morning | 10 | 20 |
-| Day | 20 | 40 |
-| Evening | 10 | 20 |
+| Night | 5 | 20 |
+| Morning | 10 | 40 |
+| Day | 20 | 80 |
+| Evening | 10 | 40 |
+
+(Facility bonuses push these even higher as you progress — e.g. a well-developed late-game
+day limit of 50 becomes 200 on the default ×4.)
 
 It does this by patching `OperationalManager.GetBaseOps` so the returned `maxLanded`
-value is doubled. The underlying game config is never modified.
+value is scaled. The underlying game config is never modified.
 
-The multiplier is `2.0` and can be changed by editing `LandedLimitMultiplier` in
-`Plugin.cs` and rebuilding.
+## Configure the multiplier
+
+The multiplier is a normal BepInEx config setting. On first launch the mod creates:
+
+```
+<game folder>/BepInEx/config/net.skyhaven.balancemod.cfg
+```
+
+Open it in any text editor, change `LandedLimitMultiplier` to any value you like
+(`1` = vanilla, `2` = double, `4` = quadruple), then restart the game.
+
+Because it is a multiplier on the live value, the result changes over time with your
+facilities and the time of day — it always scales the current limit rather than fixing a
+single number.
 
 ## Install
 
@@ -30,14 +49,9 @@ The multiplier is `2.0` and can be changed by editing `LandedLimitMultiplier` in
    ```
 3. Launch the game.
 
-## Verify
-
-Load a game and check your operational/landed limit in-game — it should be double the
-vanilla value.
-
 ## Uninstall
 
-Delete `BepInEx/plugins/SkyHavenBalanceMod.dll`.
+Delete `BepInEx/plugins/SkyHavenBalanceMod.dll` (and optionally the `.cfg`).
 
 ## Build from source
 

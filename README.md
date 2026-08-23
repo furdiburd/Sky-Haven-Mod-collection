@@ -58,4 +58,4 @@ WINEDLLOVERRIDES=winhttp=n,b %command%
 | Mod | What it does |
 |---|---|
 | [SkyHavenMotionBlurFix](mods/SkyHavenMotionBlurFix/) | Disables the motion blur the game forces on |
-| [SkyHavenBalanceMod](mods/SkyHavenBalanceMod/) | Doubles the on-ground (landed) operational limit |
+| [SkyHavenBalanceMod](mods/SkyHavenBalanceMod/) | Multiplies the on-ground (landed) operational limit (default ×4, configurable) |
